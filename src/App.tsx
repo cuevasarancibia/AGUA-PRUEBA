@@ -132,13 +132,37 @@ const TOPICS = [
   { id: 12, title: "Medidas de cuidado", icon: <CheckCircle2/> }
 ];
 
-const CONCEPTS = [
+const CONCEPTS_POOL = [
   { id: 1, term: "Hidrósfera", def: "Conjunto del agua presente sobre y bajo la superficie de la Tierra." },
   { id: 2, term: "Agua Dulce", def: "Agua con muy baja concentración de sales (ríos, lagos, glaciares)." },
-  { id: 3, term: "Glaciares", def: "Grandes masas de agua dulce en estado sólido (hielo)." },
-  { id: 4, term: "Corriente de Humboldt", def: "Masa de agua fría que viaja de sur a norte por la costa de Chile." },
-  { id: 5, term: "Mareas", def: "Ascenso y descenso del nivel del mar por atracción de Luna y Sol." },
-  { id: 6, term: "Olas", def: "Movimientos ondulatorios del agua superficial causados por el viento." }
+  { id: 3, term: "Agua Salada", def: "Agua con alta concentración de sales minerales, presente en océanos y mares." },
+  { id: 4, term: "Glaciares", def: "Grandes masas de agua dulce en estado sólido (hielo)." },
+  { id: 5, term: "Corriente de Humboldt", def: "Masa de agua fría que viaja de sur a norte por la costa de Chile." },
+  { id: 6, term: "Mareas", def: "Ascenso y descenso del nivel del mar por atracción de la Luna y el Sol." },
+  { id: 7, term: "Olas", def: "Movimientos ondulatorios del agua superficial causados por el viento." },
+  { id: 8, term: "Océanos", def: "Inmensas masas de agua salada que separan los continentes." },
+  { id: 9, term: "Lagos", def: "Cuerpos de agua (generalmente dulce) rodeados de tierra por todas partes." },
+  { id: 10, term: "Aguas Subterráneas", def: "Agua dulce que se filtra y acumula bajo la superficie terrestre (napas)." },
+  { id: 11, term: "Evaporación", def: "Proceso donde el agua líquida se transforma en vapor por el calor del sol." },
+  { id: 12, term: "Condensación", def: "Proceso donde el vapor de agua se enfría y forma nubes." },
+  { id: 13, term: "Precipitación", def: "Caída de agua desde la atmósfera como lluvia, nieve o granizo." },
+  { id: 14, term: "El Niño", def: "Fenómeno climático de calentamiento anormal de las aguas del Océano Pacífico." },
+  { id: 15, term: "La Niña", def: "Fenómeno climático de enfriamiento anormal de las aguas del Océano Pacífico." },
+  { id: 16, term: "Presión Acuática", def: "Peso que ejerce la masa de agua sobre los cuerpos sumergidos." },
+  { id: 17, term: "Luminosidad", def: "Cantidad de luz solar en el agua, la cual disminuye con la profundidad." },
+  { id: 18, term: "Flora Marina", def: "Plantas y algas acuáticas que viven principalmente en zonas iluminadas." },
+  { id: 19, term: "Fauna Abisal", def: "Animales adaptados a vivir en las profundidades oscuras y de alta presión." },
+  { id: 20, term: "Campos de Hielo", def: "Enormes reservas de agua dulce congelada en el sur de Chile." },
+  { id: 21, term: "Riego por Goteo", def: "Sistema agrícola eficiente que ahorra agua entregándola directo a la raíz." },
+  { id: 22, term: "Central Hidroeléctrica", def: "Planta que utiliza la fuerza del agua de los ríos para generar electricidad." },
+  { id: 23, term: "Aguas Servidas", def: "Aguas residuales o sucias provenientes del uso doméstico o industrial." },
+  { id: 24, term: "Marea Negra", def: "Desastre ambiental causado por el derrame de petróleo en el océano." },
+  { id: 25, term: "Relaves Mineros", def: "Desechos líquidos y sólidos muy tóxicos de la minería." },
+  { id: 26, term: "Pleamar", def: "Momento en que la marea alcanza su nivel más alto (marea alta)." },
+  { id: 27, term: "Bajamar", def: "Momento en que la marea alcanza su nivel más bajo (marea baja)." },
+  { id: 28, term: "Regulador Térmico", def: "Capacidad del agua para mantener estable la temperatura del planeta." },
+  { id: 29, term: "Uso Doméstico", def: "Utilización del agua en los hogares para beber, cocinar y aseo personal." },
+  { id: 30, term: "Uso Industrial", def: "Utilización del agua en fábricas para enfriar máquinas o procesos." }
 ];
 
 export default function App() {
@@ -263,10 +287,28 @@ function MatchConcepts() {
   const [selLeft, setSelLeft] = useState<any>(null);
   const [selRight, setSelRight] = useState<any>(null);
   const [matched, setMatched] = useState<number[]>([]);
+  const [leftCol, setLeftCol] = useState<any[]>([]);
+  const [rightCol, setRightCol] = useState<any[]>([]);
 
-  const useShuffled = (arr: any[]) => useState([...arr].sort(() => 0.5 - Math.random()))[0];
-  const leftCol = useShuffled(CONCEPTS.map(c => ({ id: c.id, text: c.term })));
-  const rightCol = useShuffled(CONCEPTS.map(c => ({ id: c.id, text: c.def })));
+  const startNewRound = () => {
+    // Seleccionar 6 conceptos al azar de la base de 30
+    const shuffledPool = [...CONCEPTS_POOL].sort(() => 0.5 - Math.random());
+    const selected = shuffledPool.slice(0, 6);
+    
+    // Mezclar las columnas izquierda y derecha independientemente
+    setLeftCol([...selected].map(c => ({ id: c.id, text: c.term })).sort(() => 0.5 - Math.random()));
+    setRightCol([...selected].map(c => ({ id: c.id, text: c.def })).sort(() => 0.5 - Math.random()));
+    
+    // Reiniciar selecciones
+    setMatched([]);
+    setSelLeft(null);
+    setSelRight(null);
+  };
+
+  // Iniciar la primera ronda al cargar el componente
+  useEffect(() => {
+    startNewRound();
+  }, []);
 
   const handleSelect = (side: 'left' | 'right', item: any) => {
     if (matched.includes(item.id)) return;
@@ -282,7 +324,7 @@ function MatchConcepts() {
 
   const checkMatch = (lId: number, rId: number) => {
     if (lId === rId) {
-      setMatched([...matched, lId]);
+      setMatched(prev => [...prev, lId]);
       setSelLeft(null);
       setSelRight(null);
     } else {
@@ -305,7 +347,7 @@ function MatchConcepts() {
     <div>
       <div className="flex justify-between items-center mb-4">
         <h3 className="font-bold text-lg text-cyan-800">Une el concepto con su definición</h3>
-        {matched.length === CONCEPTS.length && <span className="bg-emerald-500 text-white px-3 py-1 rounded-full text-sm font-bold animate-bounce">¡Todo Correcto! 🎉</span>}
+        {matched.length === 6 && <span className="bg-emerald-500 text-white px-3 py-1 rounded-full text-sm font-bold animate-bounce">¡Todo Correcto! 🎉</span>}
       </div>
       <div className="grid grid-cols-2 gap-8">
         <div className="space-y-3">
@@ -325,9 +367,11 @@ function MatchConcepts() {
           ))}
         </div>
       </div>
-      <button onClick={() => { setMatched([]); setSelLeft(null); setSelRight(null); }} className="mt-6 px-4 py-2 bg-slate-200 text-slate-700 rounded hover:bg-slate-300 font-bold text-sm">
-        Reiniciar Juego
-      </button>
+      <div className="mt-6 flex justify-center">
+        <button onClick={startNewRound} className="px-6 py-3 bg-cyan-100 text-cyan-800 rounded-lg hover:bg-cyan-200 font-bold text-sm flex items-center gap-2 transition-colors shadow-sm border border-cyan-300">
+          <PlayCircle className="w-5 h-5" /> Jugar con nuevos conceptos
+        </button>
+      </div>
     </div>
   );
 }
